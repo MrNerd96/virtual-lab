@@ -4,7 +4,7 @@ import { GHAI, PAL, JAIN, RASHMI } from '../questions/books';
 // menu stays light; the 3D viewer and the models load only when an instrument is opened.
 // Facts from CL Ghai and GK Pal, written in our own words; page numbers are the printed pages of the user's copies.
 
-export type InstrumentId = 'rbc-pipette' | 'wbc-pipette' | 'neubauer-chamber' | 'kymograph' | 'langendorff' | 'dales-apparatus' | 'bp-recording';
+export type InstrumentId = 'rbc-pipette' | 'wbc-pipette' | 'neubauer-chamber' | 'kymograph' | 'langendorff' | 'dales-apparatus' | 'bp-recording' | 'sahli' | 'esr-tubes';
 
 export interface InstrumentPart {
     id: string;   // matches the part's mesh in the 3D model
@@ -311,6 +311,80 @@ export const INSTRUMENTS: Instrument[] = [
         ],
         source: `${JAIN}, Ch 69, pp. 329–332 and Fig. 69.1; ${GHAI}, Expt 4-18, pp. 345–346`,
         experiment: { view: 'bp-recording-3d', label: 'Recording BP & Respiration (3D)' },
+    },    {
+        id: 'sahli',
+        name: 'Sahli\'s Haemoglobinometer',
+        alsoCalled: 'Haemometer (Sahli type) · H.B. meter · acid haematin comparator',
+        summary: 'Comparator, graduated tube, Hb pipette and stirrer for estimating haemoglobin by Sahli\'s acid haematin method.',
+        usedFor: [
+            'Estimating haemoglobin by Sahli\'s acid haematin method: 20 mm³ of blood is turned into brown acid haematin by N/10 HCl, then diluted with distilled water until its colour matches the brown glass standards; the level reached is the haemoglobin in g/dL.',
+        ],
+        parts: [
+            { id: 'comparator', name: 'Comparator', note: 'A dark moulded block that holds the graduated tube between two glass standards, so the colour of the solution can be compared side by side with them. This is the common Indian "H.B. meter" pattern; the size is our own reading of makers\' photographs.' },
+            { id: 'standards', name: 'Brown glass standards', note: 'Two rods of brown tinted glass, one on each side of the tube. Their colour is that of acid haematin made with N/10 HCl, which is why only N/10 HCl may be used: strong acid would give a colour the standard does not match.' },
+            { id: 'opal', name: 'Opal glass', note: 'White opal glass behind the windows. Viewed against it, in good daylight, the tube and the standards are lit evenly and their colours are easier to compare.' },
+            { id: 'tube', name: 'Graduated tube (Sahli\'s tube)', note: 'Graduated in g/dL from 2 to 24, one division being 0.2 g/dL, and in % from 10 to 140 on another face (here 100 % = 14.5 g/dL). Indian sets often come with this square tube; the round Sahli-Adams tube is graduated in the same way. N/10 HCl is put in up to the lowest mark, and the reading is taken at the lower meniscus. One tube stands in the comparator with acid haematin matched at 14.5 g/dL; a spare lies in front.' },
+            { id: 'pipette', name: 'Haemoglobin pipette', note: 'A straight capillary pipette with a single mark at 20 mm³ (0.02 mL, "20 cmm"). It has no bulb, because blood is only measured in it, not diluted. Blood on the outside of the tip is wiped off before it is blown into the acid.' },
+            { id: 'tubing', name: 'Rubber tubing and mouthpiece', note: 'For sucking blood up to the 20 mm³ mark and blowing it out into the acid. If the blood goes a little above the mark, tapping the pipette brings it back down (GK Pal); cotton wool is not used.' },
+            { id: 'stirrer', name: 'Glass stirrer', note: 'A thin glass rod for mixing the blood with the acid and, later, with each drop of water. While matching, it is lifted above the solution but kept inside the tube: taking it out each time loses the solution clinging to it, and leaving it in the solution makes the colour look lighter.' },
+            { id: 'dropper', name: 'Dropper', note: 'For adding distilled water drop by drop until the colours match. Tap water is not used, as its salts can make the solution turbid.' },
+            { id: 'acid', name: 'N/10 HCl', note: 'Decinormal hydrochloric acid. It lyses the red cells and turns the haemoglobin into brown acid haematin; the mixture is left for about 10 minutes (CL Ghai: 6–8) for the conversion to be complete.' },
+            { id: 'brush', name: 'Cleaning brush', note: 'For washing the graduated tube after use.' },
+        ],
+        facts: [
+            'N/10 HCl converts haemoglobin into acid haematin, whose golden brown is easier to match by eye than the reds of haemoglobin.',
+            'Only a little acid is taken (to the lowest mark), so that even very anaemic blood starts darker than the standard: dilution can only make the colour lighter.',
+            'The colours seem to match over a range of dilutions, so readings just darker than, at, and just lighter than the match are averaged.',
+            'Carboxyhaemoglobin, methaemoglobin and sulphaemoglobin are not converted to acid haematin, so the method misses them.',
+            'Haemoglobin is reported in g/dL rather than "% of normal", as different methods take different values as 100 %.',
+        ],
+        viva: [
+            { q: 'Why does the haemoglobin pipette have no bulb?', a: 'Blood is only measured in it, 20 mm³ to a single mark, not diluted in it as in the RBC and WBC pipettes.' },
+            { q: 'Why is N/10 HCl filled only to the lowest mark?', a: 'With more acid, the solution of a very anaemic sample could already be paler than the standard, and no match would be possible.' },
+            { q: 'Why is the mixture left for about 10 minutes before diluting?', a: 'Haemolysis and the formation of acid haematin take time; diluting too early gives a falsely low value.' },
+            { q: 'Why distilled water and not tap water?', a: 'Salts in tap water can make the solution turbid and spoil the colour match.' },
+            { q: 'Where is the reading taken?', a: 'At the lower meniscus, on the g/dL scale.' },
+        ],
+        source: `${PAL}, pp. 13–20; ${GHAI}, pp. 35–40; ${JAIN}, pp. 13–16`,
+        experiment: { view: 'hb-estimation', label: 'Haemoglobin Estimation' },
+    },
+    {
+        id: 'esr-tubes',
+        name: 'Wintrobe & Westergren Tubes',
+        alsoCalled: 'ESR tubes and stands · Westergren pipette · Wintrobe haematocrit tube',
+        summary: 'The tubes and stands used for the erythrocyte sedimentation rate (ESR) and the packed cell volume (PCV).',
+        usedFor: [
+            'ESR: anticoagulated blood stands in a vertical tube for one hour, and the height of the clear plasma above the settled red cells is read, as "… mm 1st hour".',
+            'PCV: the Wintrobe tube is also spun in a centrifuge, and the height of the packed red cells is read on its upward scale.',
+        ],
+        parts: [
+            { id: 'westergren-tube', name: 'Westergren tube', note: 'A glass tube 300 mm long with a 2.5 mm bore, open at both ends, graduated from 0 to 200 mm down its lower two thirds. Blood with 3.8 % sodium citrate (4 : 1) is drawn up to 0. Three tubes show readings after an hour (6, 20 and 55 mm); these are examples.' },
+            { id: 'seats', name: 'Rubber seats', note: 'The lower end of each tube is pressed into a rubber seat, which closes it so the blood cannot run out.' },
+            { id: 'top-bar', name: 'Top bar and plugs', note: 'The bar across the top of the posts presses on the upper end of each tube and holds it upright. How it is sprung on these plastic stands is our own reading; the stands in the books have a screw cap over each place.' },
+            { id: 'westergren-stand', name: 'Westergren stand', note: 'Holds the tubes exactly vertical: a tilted tube gives a falsely high ESR. The stands in the books have levelling screws and a spirit level for this.' },
+            { id: 'wintrobe-tube', name: 'Wintrobe tube', note: 'A thick-walled tube about 110 mm long with a 3 mm bore and a flat bottom, graduated in mm over 10 cm, numbered 0 to 10 downwards for ESR and upwards for PCV. It is filled from the bottom up to 0 with a long-nozzled pipette, using blood with double oxalate. One tube shows an ESR of 15 mm after an hour.' },
+            { id: 'pcv-tube', name: 'Wintrobe tube after centrifuging', note: 'After spinning: packed red cells at the bottom, a thin greyish-white buffy coat of white cells and platelets above them, and clear plasma on top. The PCV is the height of the red cell column on the upward scale, here 45 %.' },
+            { id: 'wintrobe-stand', name: 'Wintrobe stand', note: 'A base with a socket for each tube and posts carrying a top bar, so the short tubes stand upright.' },
+            { id: 'wintrobe-bar', name: 'Top bar with holes', note: 'Each tube stands through a hole in the bar, in a socket in the base.' },
+            { id: 'pasteur', name: 'Long-nozzled Pasteur pipette', note: 'For filling the Wintrobe tube: the nozzle is taken to the bottom and withdrawn as the blood rises, so no air bubbles are trapped.' },
+            { id: 'citrate', name: '3.8 % sodium citrate', note: 'The anticoagulant for the Westergren method, mixed 1 part to 4 parts of blood. Too much anticoagulant gives a falsely low ESR.' },
+            { id: 'oxalate', name: 'Double oxalate', note: 'The anticoagulant for the Wintrobe method: ammonium oxalate swells the red cells and potassium oxalate shrinks them, so their volume is unchanged and the same sample serves for PCV.' },
+        ],
+        facts: [
+            'Red cells settle because they are denser than plasma; rouleaux, favoured above all by fibrinogen, settle faster.',
+            'In the hour there is about 10 minutes of rouleaux formation, about 40 minutes of steady sinking and about 10 minutes of packing, so a 30 minute reading cannot be doubled.',
+            'The Westergren method is more sensitive than the Wintrobe: in its longer column the steady sinking can go on for longer.',
+            'If the blood was filled above the 0 mark, the extra mm are added to the reading.',
+        ],
+        viva: [
+            { q: 'How long is the Westergren tube, and what is its bore?', a: '300 mm long, with a 2.5 mm bore, graduated 0 to 200 mm.' },
+            { q: 'Which way does each scale on the Wintrobe tube run?', a: 'Both cover 0 to 10 cm: the one numbered downwards from the top is for ESR, the one numbered upwards from the bottom is for PCV.' },
+            { q: 'Why must the tube stand exactly vertical?', a: 'Tilting speeds up the settling and gives a falsely high ESR.' },
+            { q: 'Why is double oxalate used for the Wintrobe method?', a: 'Its two oxalates have opposite effects on red cell volume, which cancel, so the same sample can be used for PCV.' },
+            { q: 'How is the Wintrobe tube filled without trapping air?', a: 'With a long-nozzled Pasteur pipette taken to the bottom of the tube and withdrawn as it fills.' },
+        ],
+        source: `${PAL}, pp. 93–95; ${JAIN}, pp. 46–49; ${GHAI}, pp. 93–94`,
+        experiment: { view: 'esr', label: 'Erythrocyte Sedimentation Rate' },
     },
 ];
 

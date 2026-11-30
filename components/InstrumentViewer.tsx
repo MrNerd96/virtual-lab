@@ -12,6 +12,8 @@ import { KymographModel, KymographControls, useKymograph, type Kymo } from './Ky
 import { LangendorffApparatus } from './LangendorffApparatus';
 import { DalesApparatus } from './DalesApparatus';
 import { BPRecordingSetup, type PartHit } from './BPRecordingSetup';
+import { SahliHaemoglobinometer } from './SahliHaemoglobinometer';
+import { ESRTubes } from './ESRTubes';
 import { instrumentById, type InstrumentId } from '../instruments';
 
 // One screen for every instrument: a 3D model to turn and explore on the left (top on phones), and the
@@ -27,6 +29,8 @@ const Model: React.FC<{ id: InstrumentId; active: string | null; onHover: (p: st
         case 'langendorff': return <LangendorffApparatus {...rest} />;
         case 'dales-apparatus': return <DalesApparatus {...rest} />;
         case 'bp-recording': return <BPRecordingSetup {...rest} onSub={onSub} />;
+        case 'sahli': return <SahliHaemoglobinometer {...rest} />;
+        case 'esr-tubes': return <ESRTubes {...rest} />;
     }
 };
 
@@ -123,6 +127,35 @@ const VIEWS: Record<InstrumentId, { all: View; closeUp?: Record<string, View> }>
             'tracheal-cannula': { center: [167, 117, 15], halfW: 9, halfH: 6, from: [0.2, 0.6, 1] },
             'arterial-cannula': { center: [105, 115.5, 24], halfW: 8, halfH: 5, from: [0.15, 0.9, 1] },
             'venous-cannula': { center: [104, 114.8, 22.4], halfW: 8, halfH: 5, from: [0.15, 0.9, 1] },
+        },
+    },
+    // Sahli's set (mm): the comparator with its tube, and the small parts lying in front of it
+    'sahli': {
+        all: { center: [-5, 55, 45], halfW: 135, halfH: 72, from: [0.3, 0.55, 1] },
+        closeUp: {
+            'comparator': { center: [0, 68, 5], halfW: 45, halfH: 72, from: [0.3, 0.2, 1] },
+            'standards': { center: [0, 54, 12], halfW: 26, halfH: 34, from: [0.1, 0.05, 1] },
+            'opal': { center: [0, 54, 12], halfW: 26, halfH: 34, from: [0.1, 0.05, 1] },
+            'tube': { center: [0, 85, 12], halfW: 22, halfH: 56, from: [0.15, 0.05, 1] },
+            'pipette': { center: [0, 3, 62], halfW: 62, halfH: 18, from: [0, 1.3, 0.6] },
+            'tubing': { center: [70, 3, 34], halfW: 50, halfH: 32, from: [0.2, 1.3, 0.6] },
+            'dropper': { center: [-100, 5, 38], halfW: 35, halfH: 14, from: [0.1, 1, 0.7] },
+            'acid': { center: [-68, 32, -8], halfW: 28, halfH: 36, from: [0.1, 0.2, 1] },
+        },
+    },
+    // ESR tubes (mm): the Westergren stand on the left, the Wintrobe stand on the right, small items in front
+    'esr-tubes': {
+        all: { center: [8, 165, 30], halfW: 285, halfH: 180, from: [0.15, 0.3, 1] },
+        closeUp: {
+            'westergren-tube': { center: [-150, 190, -15], halfW: 70, halfH: 165, from: [0.1, 0.1, 1] },
+            'seats': { center: [-150, 42, -15], halfW: 90, halfH: 24, from: [0.1, 0.5, 1] },
+            'top-bar': { center: [-150, 348, -15], halfW: 135, halfH: 24, from: [0.1, 0.25, 1] },
+            'wintrobe-tube': { center: [160, 80, 0], halfW: 100, halfH: 62, from: [0.1, 0.15, 1] },
+            'pcv-tube': { center: [115, 82, 0], halfW: 22, halfH: 62, from: [0.05, 0.05, 1] },
+            'wintrobe-bar': { center: [160, 100, 0], halfW: 140, halfH: 40, from: [0.1, 0.4, 1] },
+            'pasteur': { center: [-10, 4, 124], halfW: 120, halfH: 22, from: [0, 1, 0.7] },
+            'citrate': { center: [0, 28, 94], halfW: 46, halfH: 34, from: [0.1, 0.25, 1] },
+            'oxalate': { center: [0, 28, 94], halfW: 46, halfH: 34, from: [0.1, 0.25, 1] },
         },
     },
 };

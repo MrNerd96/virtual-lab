@@ -30,6 +30,7 @@ const FrogHeartPerfusion = lazy(() => import('./components/FrogHeartPerfusion').
 const LangendorffPerfusion = lazy(() => import('./components/LangendorffPerfusion').then(m => ({ default: m.LangendorffPerfusion })).catch(reloadForNewVersion));
 const IsolatedIntestine = lazy(() => import('./components/IsolatedIntestine').then(m => ({ default: m.IsolatedIntestine })).catch(reloadForNewVersion));
 const BPRecording3D = lazy(() => import('./components/BPRecording3D').then(m => ({ default: m.BPRecording3D })).catch(reloadForNewVersion));
+const SmokingDrum = lazy(() => import('./components/SmokingDrum').then(m => ({ default: m.SmokingDrum })).catch(reloadForNewVersion));
 const VagusAndWCL = lazy(() => import('./components/VagusAndWCL').then(m => ({ default: m.VagusAndWCL })).catch(reloadForNewVersion));
 const SpecificGravity = lazy(() => import('./components/SpecificGravity').then(m => ({ default: m.SpecificGravity })).catch(reloadForNewVersion));
 const HaemoglobinEstimation = lazy(() => import('./components/HaemoglobinEstimation').then(m => ({ default: m.HaemoglobinEstimation })).catch(reloadForNewVersion));
@@ -84,7 +85,8 @@ import {
   Lock,
   ChevronDown,
   HeartPulse,
-  Rabbit
+  Rabbit,
+  Flame
 } from 'lucide-react';
 
 // --- Simulation Constants ---
@@ -96,7 +98,7 @@ const RELAXATION_TIME_BASE = 150; // ms
 const EXPERIMENT_DURATION = 500; // ms
 
 // --- Shared Types ---
-type ViewState = 'home' | 'amphibian' | 'hematology' | 'mammalian' | 'langendorff' | 'intestine' | 'bp-recording-3d' | 'twitch' | 'load' | 'fatigue' | 'two-stimuli' | 'effect-of-load' | 'wbc-count' | 'rbc-count' | 'dlc-count' | 'dlc-quiz' | 'genesis-tetanus' | 'effect-of-temperature' | 'microscope' | 'stimulus-strength' | 'conduction-velocity' | 'normal-cardiogram' | 'properties-cardiac-muscle' | 'vagus-wcl' | 'frog-heart-perfusion' | 'specific-gravity' | 'hb-estimation' | 'osmotic-fragility' | 'esr' | 'blood-grouping' | 'bt-ct' | 'platelet-count' | 'aec-count' | 'reticulocyte-count' | 'question-bank' | 'instruments' | 'instrument-rbc-pipette' | 'instrument-wbc-pipette' | 'instrument-neubauer-chamber' | 'instrument-kymograph' | 'instrument-langendorff' | 'instrument-dales-apparatus' | 'instrument-bp-recording';
+type ViewState = 'home' | 'amphibian' | 'hematology' | 'mammalian' | 'langendorff' | 'intestine' | 'bp-recording-3d' | 'twitch' | 'load' | 'fatigue' | 'two-stimuli' | 'effect-of-load' | 'wbc-count' | 'rbc-count' | 'dlc-count' | 'dlc-quiz' | 'genesis-tetanus' | 'effect-of-temperature' | 'microscope' | 'stimulus-strength' | 'conduction-velocity' | 'normal-cardiogram' | 'properties-cardiac-muscle' | 'vagus-wcl' | 'frog-heart-perfusion' | 'smoking-drum' | 'specific-gravity' | 'hb-estimation' | 'osmotic-fragility' | 'esr' | 'blood-grouping' | 'bt-ct' | 'platelet-count' | 'aec-count' | 'reticulocyte-count' | 'question-bank' | 'instruments' | 'instrument-rbc-pipette' | 'instrument-wbc-pipette' | 'instrument-neubauer-chamber' | 'instrument-kymograph' | 'instrument-langendorff' | 'instrument-dales-apparatus' | 'instrument-bp-recording' | 'instrument-sahli' | 'instrument-esr-tubes';
 
 // --- GA4 Analytics Helpers ---
 declare global {
@@ -141,6 +143,7 @@ const MODULE_LABELS: Record<ViewState, string> = {
   'properties-cardiac-muscle': 'Properties of Cardiac Muscle',
   'vagus-wcl': 'Vagus & White Crescentic Line',
   'frog-heart-perfusion': 'Perfusion of Frog\'s Heart',
+  'smoking-drum': 'Smoking the Kymograph Drum',
   'instruments': 'Instruments Menu',
   'instrument-rbc-pipette': 'RBC Pipette',
   'instrument-wbc-pipette': 'WBC Pipette',
@@ -149,6 +152,8 @@ const MODULE_LABELS: Record<ViewState, string> = {
   'instrument-langendorff': 'Langendorff Apparatus',
   'instrument-dales-apparatus': 'Dale\'s Apparatus',
   'instrument-bp-recording': 'BP & Respiration Recording Set-up',
+  'instrument-sahli': "Sahli's Haemoglobinometer",
+  'instrument-esr-tubes': 'Wintrobe & Westergren Tubes',
 };
 
 const MODULE_CATEGORIES: Record<ViewState, string> = {
@@ -172,6 +177,7 @@ const MODULE_CATEGORIES: Record<ViewState, string> = {
   'properties-cardiac-muscle': 'Amphibian',
   'vagus-wcl': 'Amphibian',
   'frog-heart-perfusion': 'Amphibian',
+  'smoking-drum': 'Amphibian',
   'wbc-count': 'Hematology',
   'rbc-count': 'Hematology',
   'dlc-count': 'Hematology',
@@ -195,6 +201,8 @@ const MODULE_CATEGORIES: Record<ViewState, string> = {
   'instrument-langendorff': 'Instruments',
   'instrument-dales-apparatus': 'Instruments',
   'instrument-bp-recording': 'Instruments',
+  'instrument-sahli': 'Instruments',
+  'instrument-esr-tubes': 'Instruments',
 };
 
 let _moduleEntryTime: number | null = null;
@@ -2407,6 +2415,13 @@ const App: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <MenuCard
+                title="Smoking the Kymograph Drum"
+                description="Paste the glazed paper, smoke it over the burner on the smoking stand, and fix a record with varnish."
+                icon={<Flame className="w-8 h-8" />}
+                colorClass="orange"
+                onClick={() => navigateTo('smoking-drum')}
+              />
+              <MenuCard
                 title="Simple Muscle Twitch"
                 description="Threshold, Latent Period, and Contraction Kinetics."
                 icon={<Zap className="w-8 h-8" />}
@@ -2663,27 +2678,11 @@ const App: React.FC = () => {
                   key={instrument.id}
                   title={instrument.name}
                   description={instrument.summary}
-                  icon={instrument.id === 'neubauer-chamber' ? <Grid3X3 className="w-8 h-8" /> : instrument.id === 'kymograph' ? <Disc3 className="w-8 h-8" /> : instrument.id === 'langendorff' ? <Heart className="w-8 h-8" /> : instrument.id === 'dales-apparatus' ? <FlaskConical className="w-8 h-8" /> : instrument.id === 'bp-recording' ? <Activity className="w-8 h-8" /> : <Pipette className="w-8 h-8" />}
-                  colorClass={{ 'rbc-pipette': 'red', 'wbc-pipette': 'slate', 'neubauer-chamber': 'teal', 'kymograph': 'yellow', 'langendorff': 'pink', 'dales-apparatus': 'teal', 'bp-recording': 'red' }[instrument.id]}
+                  icon={instrument.id === 'neubauer-chamber' ? <Grid3X3 className="w-8 h-8" /> : instrument.id === 'kymograph' ? <Disc3 className="w-8 h-8" /> : instrument.id === 'langendorff' ? <Heart className="w-8 h-8" /> : instrument.id === 'dales-apparatus' ? <FlaskConical className="w-8 h-8" /> : instrument.id === 'bp-recording' ? <Activity className="w-8 h-8" /> : instrument.id === 'sahli' ? <TestTube className="w-8 h-8" /> : instrument.id === 'esr-tubes' ? <TestTubes className="w-8 h-8" /> : <Pipette className="w-8 h-8" />}
+                  colorClass={{ 'rbc-pipette': 'red', 'wbc-pipette': 'slate', 'neubauer-chamber': 'teal', 'kymograph': 'yellow', 'langendorff': 'pink', 'dales-apparatus': 'teal', 'bp-recording': 'red', 'sahli': 'red', 'esr-tubes': 'orange' }[instrument.id]}
                   onClick={() => navigateTo(`instrument-${instrument.id}`)}
                 />
               ))}
-              <MenuCard
-                title="Sahli's Haemoglobinometer"
-                description="Comparator, graduated tube, Hb pipette and stirrer used for haemoglobin estimation."
-                icon={<TestTube className="w-8 h-8" />}
-                colorClass="red"
-                onClick={() => {}}
-                comingSoon
-              />
-              <MenuCard
-                title="Wintrobe & Westergren Tubes"
-                description="The tubes and stands used for ESR and packed cell volume."
-                icon={<TestTubes className="w-8 h-8" />}
-                colorClass="orange"
-                onClick={() => {}}
-                comingSoon
-              />
             </div>
           </div>
         </div>
@@ -2695,7 +2694,9 @@ const App: React.FC = () => {
     case 'instrument-kymograph':
     case 'instrument-langendorff':
     case 'instrument-dales-apparatus':
-    case 'instrument-bp-recording': {
+    case 'instrument-bp-recording':
+    case 'instrument-sahli':
+    case 'instrument-esr-tubes': {
       const id = currentView.replace('instrument-', '') as InstrumentId;
       return (
         <Suspense fallback={<LoadingSpinner message="Loading Instrument..." />}>
@@ -2825,6 +2826,12 @@ const App: React.FC = () => {
       return (
         <Suspense fallback={<LoadingSpinner message="Loading Vagus & White Crescentic Line..." />}>
           <VagusAndWCL onBack={() => setCurrentView('amphibian')} />
+        </Suspense>
+      );
+    case 'smoking-drum':
+      return (
+        <Suspense fallback={<LoadingSpinner message="Loading the smoking stand..." />}>
+          <SmokingDrum onBack={() => window.history.back()} />
         </Suspense>
       );
     case 'frog-heart-perfusion':

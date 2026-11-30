@@ -43,6 +43,8 @@ const ARM_ANGLE = 0.6 + CONTACT_AT;
 // Paper as a canvas: 1536 px round the drum, so 32.6 px per cm
 const TEX_W = 1536, PX_CM = TEX_W / (2 * Math.PI * PAPER_R), TEX_H = Math.round(DRUM_H * PX_CM);
 const SEAM_PX = Math.round(1.2 * PX_CM);              // the overlapped, glued end of the sheet
+// The drum and its paper, for models that show the same drum off the kymograph
+export const KYMO_DRUM = { r: DRUM_R, h: DRUM_H, paperR: PAPER_R, yLow: DRUM_Y_LOW, texW: TEX_W, texH: TEX_H, seamPx: SEAM_PX };
 
 const smokePaper = (g: CanvasRenderingContext2D) => {
     g.globalCompositeOperation = 'source-over';
@@ -152,7 +154,8 @@ const slotY = (i: number) => SLOT_TOP - i * SLOT_STEP;
 // another apparatus; `pen` then gives the height of that apparatus's writing point (cm, in the drum's own frame,
 // resting on the front of the paper) and whether it is on the paper.
 export interface KymoPen { y: number; on: boolean }
-export const KymographModel: React.FC<{ active: string | null; onHover: (id: string | null) => void; onSelect: (id: string) => void; kymo: Kymo; bare?: boolean; pen?: React.MutableRefObject<KymoPen> }> = ({ active, onHover, onSelect, kymo, bare, pen }) => {
+// `noDrum` leaves the drum and its paper off the spindle (the Smoking the Drum practical draws its own drum there)
+export const KymographModel: React.FC<{ active: string | null; onHover: (id: string | null) => void; onSelect: (id: string) => void; kymo: Kymo; bare?: boolean; pen?: React.MutableRefObject<KymoPen>; noDrum?: boolean }> = ({ active, onHover, onSelect, kymo, bare, pen, noDrum }) => {
     const lit = (id: string) => active === id;
     const { state, stimuli, clock, paperKey } = kymo;
     const live = useRef(state); live.current = state;
@@ -379,7 +382,7 @@ export const KymographModel: React.FC<{ active: string | null; onHover: (id: str
                     <Cyl r={0.5} h={0.5} pos={[0, SPINDLE_TOP + 2.45, 0]}><Chrome lit={lit('lift')} /></Cyl>
                 </group>
 
-                <group ref={drum} position={[0, DRUM_Y_LOW + state.lift, 0]}>
+                <group ref={drum} position={[0, DRUM_Y_LOW + state.lift, 0]} visible={!noDrum}>
                     {/* Drum: a 6 inch black cylinder with cross-spoked ends, clamped on the spindle by a lever at its top hub */}
                     <group userData={{ part: 'drum' }}>
                         <mesh position={[0, DRUM_H / 2, 0]}><cylinderGeometry args={[DRUM_R, DRUM_R, DRUM_H, 96, 1, true]} />
