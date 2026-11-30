@@ -1,21 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import * as THREE from 'three';
 import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { ArrowLeft, Sun, Moon } from 'lucide-react';
 import { LabEnvironment } from './LabEnvironment';
+import { ZoomToPoint } from './ZoomToPoint';
+import { AutoBatch } from './AutoBatch';
 import { DilutingPipette } from './DilutingPipette';
 import { NeubauerChamber } from './NeubauerChamber';
 import { KymographModel, KymographControls, useKymograph, type Kymo } from './Kymograph';
 import { LangendorffApparatus } from './LangendorffApparatus';
 import { DalesApparatus } from './DalesApparatus';
+import { BPRecordingSetup, type PartHit } from './BPRecordingSetup';
 import { instrumentById, type InstrumentId } from '../instruments';
 
 // One screen for every instrument: a 3D model to turn and explore on the left (top on phones), and the
 // instrument card on the right with its parts. Hover or tap a part, in the
 // model or in the list, to highlight it and show its note.
 
-const Model: React.FC<{ id: InstrumentId; active: string | null; onHover: (p: string | null) => void; onSelect: (p: string) => void; kymo: Kymo }> = ({ id, kymo, ...rest }) => {
+const Model: React.FC<{ id: InstrumentId; active: string | null; onHover: (p: string | null) => void; onSelect: (p: string) => void; onSub: (hit: PartHit | null, clicked: boolean) => void; kymo: Kymo }> = ({ id, kymo, onSub, ...rest }) => {
     switch (id) {
         case 'rbc-pipette': return <DilutingPipette kind="rbc" {...rest} />;
         case 'wbc-pipette': return <DilutingPipette kind="wbc" {...rest} />;
@@ -23,6 +26,7 @@ const Model: React.FC<{ id: InstrumentId; active: string | null; onHover: (p: st
         case 'kymograph': return <KymographModel kymo={kymo} {...rest} />;
         case 'langendorff': return <LangendorffApparatus {...rest} />;
         case 'dales-apparatus': return <DalesApparatus {...rest} />;
+        case 'bp-recording': return <BPRecordingSetup {...rest} onSub={onSub} />;
     }
 };
 
@@ -88,6 +92,39 @@ const VIEWS: Record<InstrumentId, { all: View; closeUp?: Record<string, View> }>
             'rods': { center: [0, 38, -6], halfW: 10, halfH: 18, from: [0.4, 0.2, 1] },
         },
     },
+    // The BP and respiration set-up (Jain Fig. 69.1): the kymograph unit, the respirator on the floor and the operating
+    // table, from the front right and above; close-ups of each part
+    'bp-recording': {
+        all: { center: [66, 70, 30], halfW: 172, halfH: 76, from: [0.25, 0.4, 1] },
+        closeUp: {
+            'large-cylinder': { center: [28, 114, 4], halfW: 16, halfH: 16, from: [0.3, 0.2, 1] },
+            'small-cylinder': { center: [-62, 112, 2], halfW: 13, halfH: 17, from: [0.3, 0.2, 1] },
+            'paper': { center: [-18, 115, 6], halfW: 54, halfH: 16, from: [0.1, 0.15, 1] },
+            'sliding-bed': { center: [-62, 101, 3], halfW: 14, halfH: 9, from: [0.3, 0.35, 1] },
+            'clamp': { center: [-62, 100.8, 7], halfW: 7, halfH: 5, from: [0.3, 0.25, 1] },
+            'gearbox': { center: [28, 93, 8], halfW: 14, halfH: 9, from: [0.1, 0.12, 1] },
+            'stand': { center: [-22, 62, 0], halfW: 70, halfH: 62, from: [0.3, 0.25, 1] },
+            'manometer': { center: [47, 92, 16], halfW: 9, halfH: 17, from: [0.25, 0.1, 1] },
+            'float': { center: [35, 106, 13], halfW: 15, halfH: 9, from: [0.25, 0.35, 1] },
+            'plumb': { center: [40, 104, 14], halfW: 7, halfH: 8, from: [0.2, 0.1, 1] },
+            'pressure-bottle': { center: [10, 88, 18], halfW: 36, halfH: 14, from: [0.15, 0.4, 1] },
+            'pump-bulb': { center: [-26, 82, 26], halfW: 9, halfH: 22, from: [0.25, 0.1, 1] },
+            'pressure-tube': { center: [76, 108, 20], halfW: 32, halfH: 16, from: [0.15, 0.3, 1] },
+            'abscissograph': { center: [-8, 112, 14], halfW: 11, halfH: 17, from: [0.6, 0.2, 1] },
+            'tambour': { center: [11, 120.5, 15], halfW: 10, halfH: 6, from: [0.35, 0.35, 1] },
+            'markers': { center: [14, 100, 16], halfW: 12, halfH: 13, from: [0.35, 0.25, 1] },
+            'respirator': { center: [-36, 44, 76], halfW: 52, halfH: 44, from: [0.25, 0.25, 1] },
+            'tidal': { center: [-72, 58, 76], halfW: 20, halfH: 11, from: [0.15, 0.2, 1] },
+            'operating-table': { center: [140, 66, 15], halfW: 76, halfH: 70, from: [0.2, 0.35, 1] },
+            'uprights': { center: [140, 126, -6], halfW: 34, halfH: 26, from: [0.2, 0.3, 1] },
+            'holder': { center: [195, 112, 6], halfW: 15, halfH: 11, from: [0.55, 0.4, 1] },
+            'tray': { center: [84, 128, 0], halfW: 16, halfH: 14, from: [0.3, 0.45, 1] },
+            'animal': { center: [138, 110, 15], halfW: 60, halfH: 22, from: [0.15, 0.6, 1] },
+            'tracheal-cannula': { center: [167, 117, 15], halfW: 9, halfH: 6, from: [0.2, 0.6, 1] },
+            'arterial-cannula': { center: [105, 115.5, 24], halfW: 8, halfH: 5, from: [0.15, 0.9, 1] },
+            'venous-cannula': { center: [104, 114.8, 22.4], halfW: 8, halfH: 5, from: [0.15, 0.9, 1] },
+        },
+    },
 };
 
 // Moves the camera to frame the current view: at once for the first view and when the canvas changes shape
@@ -136,6 +173,15 @@ export const InstrumentViewer: React.FC<{ id: InstrumentId; onBack: () => void; 
     const [sceneBg, setSceneBg] = useState(id === 'langendorff' ? DARK_BG : LIGHT_BG);   // the Langendorff apparatus reads best on the dark background
     const active = hovered ?? selected;
     const activePart = instrument.parts.find(p => p.id === active);
+    // The piece within the part pointed at in the model (or last tapped), shown in brackets after the part's name
+    const [hoverSub, setHoverSub] = useState<PartHit | null>(null);
+    const [tapSub, setTapSub] = useState<PartHit | null>(null);
+    const handleSub = useCallback((hit: PartHit | null, clicked: boolean) => {
+        // Only when the piece pointed at changes, so the page is not redrawn on every movement of the mouse
+        const same = (a: PartHit | null) => (a?.part ?? null) === (hit?.part ?? null) && (a?.sub ?? null) === (hit?.sub ?? null);
+        if (clicked) setTapSub(t => (same(t) ? t : hit)); else setHoverSub(t => (same(t) ? t : hit));
+    }, []);
+    const shownSub = hovered ? (hoverSub?.part === hovered ? hoverSub.sub : null) : (tapSub?.part === selected ? tapSub.sub : null);
     const compare = instrument.compareWith && instrumentById(instrument.compareWith);
     const kymo = useKymograph();
 
@@ -169,14 +215,16 @@ export const InstrumentViewer: React.FC<{ id: InstrumentId; onBack: () => void; 
                         <LabEnvironment variant="studio" />
                         <ambientLight intensity={0.6} />
                         <directionalLight position={[5, 8, 6]} intensity={1} />
-                        <Model id={id} active={active} onHover={setHovered} onSelect={setSelected} kymo={kymo} />
+                        <Model id={id} active={active} onHover={setHovered} onSelect={setSelected} onSub={handleSub} kymo={kymo} />
                         <OrbitControls makeDefault enablePan screenSpacePanning zoomToCursor />
+                        <ZoomToPoint />
+                        <AutoBatch />
                         <FitCamera id={id} part={selected} />
                     </Canvas>
 
                     {activePart ? (
                         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 bg-slate-900/90 backdrop-blur-md border border-blue-500/30 rounded-full shadow-lg whitespace-nowrap pointer-events-none">
-                            <div className="text-blue-300 font-bold text-[11px] uppercase tracking-wider">{activePart.name}</div>
+                            <div className="text-blue-300 font-bold text-[11px] uppercase tracking-wider">{activePart.name}{shownSub && <span className="normal-case font-semibold text-blue-200"> ({shownSub})</span>}</div>
                         </div>
                     ) : (
                         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 bg-slate-900/70 rounded-full text-[11px] text-slate-300 whitespace-nowrap pointer-events-none">

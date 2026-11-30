@@ -29,7 +29,7 @@ const PropertiesOfCardiacMuscle = lazy(() => import('./components/PropertiesOfCa
 const FrogHeartPerfusion = lazy(() => import('./components/FrogHeartPerfusion').then(m => ({ default: m.FrogHeartPerfusion })).catch(reloadForNewVersion));
 const LangendorffPerfusion = lazy(() => import('./components/LangendorffPerfusion').then(m => ({ default: m.LangendorffPerfusion })).catch(reloadForNewVersion));
 const IsolatedIntestine = lazy(() => import('./components/IsolatedIntestine').then(m => ({ default: m.IsolatedIntestine })).catch(reloadForNewVersion));
-const CardiovascularReflexes = lazy(() => import('./components/CardiovascularReflexes').then(m => ({ default: m.CardiovascularReflexes })).catch(reloadForNewVersion));
+const BPRecording3D = lazy(() => import('./components/BPRecording3D').then(m => ({ default: m.BPRecording3D })).catch(reloadForNewVersion));
 const VagusAndWCL = lazy(() => import('./components/VagusAndWCL').then(m => ({ default: m.VagusAndWCL })).catch(reloadForNewVersion));
 const SpecificGravity = lazy(() => import('./components/SpecificGravity').then(m => ({ default: m.SpecificGravity })).catch(reloadForNewVersion));
 const HaemoglobinEstimation = lazy(() => import('./components/HaemoglobinEstimation').then(m => ({ default: m.HaemoglobinEstimation })).catch(reloadForNewVersion));
@@ -84,8 +84,7 @@ import {
   Lock,
   ChevronDown,
   HeartPulse,
-  Rabbit,
-  Gauge
+  Rabbit
 } from 'lucide-react';
 
 // --- Simulation Constants ---
@@ -97,7 +96,7 @@ const RELAXATION_TIME_BASE = 150; // ms
 const EXPERIMENT_DURATION = 500; // ms
 
 // --- Shared Types ---
-type ViewState = 'home' | 'amphibian' | 'hematology' | 'mammalian' | 'langendorff' | 'intestine' | 'bp-respiration' | 'twitch' | 'load' | 'fatigue' | 'two-stimuli' | 'effect-of-load' | 'wbc-count' | 'rbc-count' | 'dlc-count' | 'dlc-quiz' | 'genesis-tetanus' | 'effect-of-temperature' | 'microscope' | 'stimulus-strength' | 'conduction-velocity' | 'normal-cardiogram' | 'properties-cardiac-muscle' | 'vagus-wcl' | 'frog-heart-perfusion' | 'specific-gravity' | 'hb-estimation' | 'osmotic-fragility' | 'esr' | 'blood-grouping' | 'bt-ct' | 'platelet-count' | 'aec-count' | 'reticulocyte-count' | 'question-bank' | 'instruments' | 'instrument-rbc-pipette' | 'instrument-wbc-pipette' | 'instrument-neubauer-chamber' | 'instrument-kymograph' | 'instrument-langendorff' | 'instrument-dales-apparatus';
+type ViewState = 'home' | 'amphibian' | 'hematology' | 'mammalian' | 'langendorff' | 'intestine' | 'bp-recording-3d' | 'twitch' | 'load' | 'fatigue' | 'two-stimuli' | 'effect-of-load' | 'wbc-count' | 'rbc-count' | 'dlc-count' | 'dlc-quiz' | 'genesis-tetanus' | 'effect-of-temperature' | 'microscope' | 'stimulus-strength' | 'conduction-velocity' | 'normal-cardiogram' | 'properties-cardiac-muscle' | 'vagus-wcl' | 'frog-heart-perfusion' | 'specific-gravity' | 'hb-estimation' | 'osmotic-fragility' | 'esr' | 'blood-grouping' | 'bt-ct' | 'platelet-count' | 'aec-count' | 'reticulocyte-count' | 'question-bank' | 'instruments' | 'instrument-rbc-pipette' | 'instrument-wbc-pipette' | 'instrument-neubauer-chamber' | 'instrument-kymograph' | 'instrument-langendorff' | 'instrument-dales-apparatus' | 'instrument-bp-recording';
 
 // --- GA4 Analytics Helpers ---
 declare global {
@@ -113,7 +112,7 @@ const MODULE_LABELS: Record<ViewState, string> = {
   'mammalian': 'Mammalian Menu',
   'langendorff': 'Langendorff Perfused Heart',
   'intestine': 'Isolated Rabbit Intestine',
-  'bp-respiration': 'BP & Respiration: the Reflexes',
+  'bp-recording-3d': 'Recording BP & Respiration (3D)',
   'twitch': 'Simple Muscle Twitch',
   'load': 'Effect of Load',
   'fatigue': 'Genesis of Fatigue',
@@ -149,6 +148,7 @@ const MODULE_LABELS: Record<ViewState, string> = {
   'instrument-kymograph': 'Kymograph',
   'instrument-langendorff': 'Langendorff Apparatus',
   'instrument-dales-apparatus': 'Dale\'s Apparatus',
+  'instrument-bp-recording': 'BP & Respiration Recording Set-up',
 };
 
 const MODULE_CATEGORIES: Record<ViewState, string> = {
@@ -158,7 +158,7 @@ const MODULE_CATEGORIES: Record<ViewState, string> = {
   'mammalian': 'Navigation',
   'langendorff': 'Mammalian',
   'intestine': 'Mammalian',
-  'bp-respiration': 'Mammalian',
+  'bp-recording-3d': 'Mammalian',
   'twitch': 'Amphibian',
   'load': 'Amphibian',
   'fatigue': 'Amphibian',
@@ -194,6 +194,7 @@ const MODULE_CATEGORIES: Record<ViewState, string> = {
   'instrument-kymograph': 'Instruments',
   'instrument-langendorff': 'Instruments',
   'instrument-dales-apparatus': 'Instruments',
+  'instrument-bp-recording': 'Instruments',
 };
 
 let _moduleEntryTime: number | null = null;
@@ -2521,11 +2522,11 @@ const App: React.FC = () => {
                 onClick={() => navigateTo('intestine')}
               />
               <MenuCard
-                title="BP & Respiration: the Reflexes"
-                description="The record of blood pressure and breathing, and what carotid occlusion, the vagus, drugs, asphyxia and blood loss do to it. Worked out from the reflex arc, with no animal."
-                icon={<Gauge className="w-8 h-8" />}
-                colorClass="purple"
-                onClick={() => navigateTo('bp-respiration')}
+                title="Recording BP & Respiration (3D)"
+                description="Set up the long-paper kymograph, mercury manometer and tambour as in Jain Ch 69, calibrate the paper, join the manometer to the artery and record the effect of variables on the moving smoked paper."
+                icon={<Activity className="w-8 h-8" />}
+                colorClass="red"
+                onClick={() => navigateTo('bp-recording-3d')}
               />
             </div>
           </div>
@@ -2662,8 +2663,8 @@ const App: React.FC = () => {
                   key={instrument.id}
                   title={instrument.name}
                   description={instrument.summary}
-                  icon={instrument.id === 'neubauer-chamber' ? <Grid3X3 className="w-8 h-8" /> : instrument.id === 'kymograph' ? <Disc3 className="w-8 h-8" /> : instrument.id === 'langendorff' ? <Heart className="w-8 h-8" /> : instrument.id === 'dales-apparatus' ? <FlaskConical className="w-8 h-8" /> : <Pipette className="w-8 h-8" />}
-                  colorClass={{ 'rbc-pipette': 'red', 'wbc-pipette': 'slate', 'neubauer-chamber': 'teal', 'kymograph': 'yellow', 'langendorff': 'pink', 'dales-apparatus': 'teal' }[instrument.id]}
+                  icon={instrument.id === 'neubauer-chamber' ? <Grid3X3 className="w-8 h-8" /> : instrument.id === 'kymograph' ? <Disc3 className="w-8 h-8" /> : instrument.id === 'langendorff' ? <Heart className="w-8 h-8" /> : instrument.id === 'dales-apparatus' ? <FlaskConical className="w-8 h-8" /> : instrument.id === 'bp-recording' ? <Activity className="w-8 h-8" /> : <Pipette className="w-8 h-8" />}
+                  colorClass={{ 'rbc-pipette': 'red', 'wbc-pipette': 'slate', 'neubauer-chamber': 'teal', 'kymograph': 'yellow', 'langendorff': 'pink', 'dales-apparatus': 'teal', 'bp-recording': 'red' }[instrument.id]}
                   onClick={() => navigateTo(`instrument-${instrument.id}`)}
                 />
               ))}
@@ -2693,7 +2694,8 @@ const App: React.FC = () => {
     case 'instrument-neubauer-chamber':
     case 'instrument-kymograph':
     case 'instrument-langendorff':
-    case 'instrument-dales-apparatus': {
+    case 'instrument-dales-apparatus':
+    case 'instrument-bp-recording': {
       const id = currentView.replace('instrument-', '') as InstrumentId;
       return (
         <Suspense fallback={<LoadingSpinner message="Loading Instrument..." />}>
@@ -2837,10 +2839,10 @@ const App: React.FC = () => {
           <IsolatedIntestine onBack={() => window.history.back()} />
         </Suspense>
       );
-    case 'bp-respiration':
+    case 'bp-recording-3d':
       return (
-        <Suspense fallback={<LoadingSpinner message="Loading BP & Respiration..." />}>
-          <CardiovascularReflexes onBack={() => window.history.back()} />
+        <Suspense fallback={<LoadingSpinner message="Loading BP & Respiration (3D)..." />}>
+          <BPRecording3D onBack={() => window.history.back()} />
         </Suspense>
       );
     case 'langendorff':

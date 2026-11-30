@@ -4,7 +4,7 @@ import { GHAI, PAL, JAIN, RASHMI } from '../questions/books';
 // menu stays light; the 3D viewer and the models load only when an instrument is opened.
 // Facts from CL Ghai and GK Pal, written in our own words; page numbers are the printed pages of the user's copies.
 
-export type InstrumentId = 'rbc-pipette' | 'wbc-pipette' | 'neubauer-chamber' | 'kymograph' | 'langendorff' | 'dales-apparatus';
+export type InstrumentId = 'rbc-pipette' | 'wbc-pipette' | 'neubauer-chamber' | 'kymograph' | 'langendorff' | 'dales-apparatus' | 'bp-recording';
 
 export interface InstrumentPart {
     id: string;   // matches the part's mesh in the 3D model
@@ -253,6 +253,64 @@ export const INSTRUMENTS: Instrument[] = [
         ],
         source: `${JAIN}, Ch 67, pp. 319–321; ${PAL}, Ch 73, pp. 489–490; ${RASHMI}, Ch 64, p. 275`,
         experiment: { view: 'intestine', label: 'Isolated Rabbit Intestine' },
+    },
+    {
+        id: 'bp-recording',
+        name: 'BP & Respiration Recording Set-up',
+        alsoCalled: 'Long-paper (fluid drive) kymograph unit · mercury manometer · respirator',
+        summary: 'The apparatus for recording the systemic arterial blood pressure by the direct method, and respiration, in the anaesthetised dog or rabbit.',
+        usedFor: [
+            'Recording the arterial blood pressure through a mercury manometer joined to a cannula in an artery, and the respiration through a tambour, on a long loop of smoked paper.',
+            'Studying how the blood pressure and respiration respond to drugs, nerve stimulation and reflexes.',
+        ],
+        // Drawn from AK Jain Fig. 69.1; the parts as Jain Ch 69 and CL Ghai Expt 4-18 describe them. The exact sizes and
+        // the layout of the room are our own.
+        parts: [
+            { id: 'large-cylinder', name: 'Large cylinder', note: 'The driving cylinder, on a power-driven axle over the gear box. It is the same kind of recording drum as in the nerve-muscle experiments, and it pulls the paper round.' },
+            { id: 'small-cylinder', name: 'Small cylinder', note: 'Mounted on its own axle, which rolls passively as the paper moves. It stands on the sliding bed.' },
+            { id: 'paper', name: 'Smoked paper', note: 'A long loop of paper blackened with soot, mounted round the two cylinders so that it rolls smoothly as the large cylinder turns. The writing points scratch away the soot and leave white lines. Here it carries a pressure record, with small cardiac waves on slower waves that follow the strokes of the respirator, above the zero line.' },
+            { id: 'sliding-bed', name: 'Sliding bed', note: 'Carries the small cylinder and slides along a slot in the beam. Moving it away from the large cylinder takes up the slack and keeps the paper taut.' },
+            { id: 'clamp', name: 'Clamp', note: 'A T-handled screw on the front of the sliding bed. Tightened, it locks the bed, and with it the small cylinder, at any position along the beam.' },
+            { id: 'gearbox', name: 'Gears', note: 'The driving mechanism of the large cylinder: a motor under the beam turns a stepped (cone) pulley by a belt, and a pinion on the same axle turns the gear wheel of the cylinder. Moving the belt from step to step, and the speed control on the switch box, give the different speeds of the paper.' },
+            { id: 'stand', name: 'Kymograph table', note: 'A heavy wooden bench on castors. A steel pillar with a screw jack and handwheel carries the cast-iron beam on which both cylinders stand; the jack raises or lowers the whole recording surface.' },
+            { id: 'manometer', name: 'Mercury manometer with scale', note: 'A U-shaped glass tube of mercury on an adjustable stand. The outer limb is joined at its side to the pressure bottle and at its top to the arterial cannula. The movable scale between the limbs reads 0 to 24 (or 30); each mark is 10 mmHg of pressure in the system. Zero is set where the mercury stands level in both limbs.' },
+            { id: 'float', name: 'Float and writing point', note: 'The float rides on the mercury of the inner limb. Its base is of a material mercury does not wet (Ghai: with a curved underside), and it carries a light, thin metal wire with the writing point at its end. A rise of 10 mmHg lifts it only 5 mm, because the mercury falls as much in the other limb.' },
+            { id: 'plumb', name: 'Plumb', note: 'A small weight hanging from a thread on the wire. It keeps the writing point in contact with the smoked paper: it acts like a pendulum weight, a simple stabiliser worked by gravity.' },
+            { id: 'pressure-bottle', name: 'Pressure bottle', note: 'A tightly corked bottle of 3.8% sodium citrate (isotonic, and an anticoagulant), joined by rubber tubing with a clamp to the side of the outer limb. The tubing from the manometer to the cannula is filled with it, so the blood that meets it in the cannula does not clot. A pressure as high as 240–300 mmHg can be raised in the system with the pump. Ghai raises the bottle instead to make the pressure.' },
+            { id: 'pump-bulb', name: 'Pressure pump (rubber bulb)', note: 'A sphygmomanometer bulb with its valve, on the tube from the top of the bottle. Squeezing it pumps air into the bottle and raises the pressure in the system, as the bulb does in a BP apparatus.' },
+            { id: 'pressure-tube', name: 'Pressure rubber tube', note: 'Thick-walled rubber tubing from the top of the outer limb to the arterial cannula, filled with the citrate solution.' },
+            { id: 'tambour', name: 'Marey\'s tambour', note: 'A shallow capsule of polished metal, about 28 mm across, on the end of a straight metal tube that is also its air inlet and ends in a nozzle for the rubber tubing from the tracheal cannula. A sheet of thin rubber is tied over its face, the loose edges hanging round the rim. A steel cross-block on the stand holds the tube in its lower hole and a flat lever bar in its upper hole; set up, the bar and the lever lie in one straight line, the lever a flat strip standing on edge, its end pinned between the cheeks of a small hinge block at the bar\'s end, which carries a screw and nut. A flanged spool stands under the strip, a fork on its top pinned through one of the strip\'s row of holes, its broad flange stuck on the middle of the rubber (our reading of the maker\'s photograph of the loose parts). The air pushed in during expiration lifts the rubber, the spool and the lever; the hole the spool is pinned to sets the magnification. The lever writes the rate and depth of respiration, expiration upward.' },
+            { id: 'markers', name: 'Time and signal markers', note: 'Two small electromagnetic markers with writing levers. The time recorder marks the paper at fixed intervals (1 per 5 s in Jain\'s records); the signal marker, worked by a key (Jain: an induction coil), marks the beginning and end of each procedure.' },
+            { id: 'abscissograph', name: 'Abscissograph', note: 'A stem carrying a calibrated scale with adjustable writing points. The points set against the paper rule straight lines on it as it moves, such as the zero line and lines at known pressures to read the record against. (This use is our reading of the figure; the books only name it.)' },
+            { id: 'respirator', name: 'Respiratory pump (respirator)', note: 'Gives artificial respiration in an emergency. On a steel frame with castors, an electric motor drives a worm reduction gearbox, whose pulley turns the large flywheel at the top of the pump column by a long belt. A crank on the flywheel works a connecting rod that rocks a graduated lever, and the lever drives the piston of the pump in the column. The rate is set at 12–14 a minute.' },
+            { id: 'tidal', name: 'Handle to adjust tidal volume', note: 'The handwheel at the end of the graduated lever. Turning it moves the point where the connecting rod grips the lever along the scale, and so sets the stroke of the pump beforehand: 200 mL for a dog, 100 mL for a cat and 50 mL for a rabbit.' },
+            { id: 'operating-table', name: 'Brodie operating table', note: 'The animal lies on it, held in position. Built to the standard Brodie design, as sold by Indian laboratory suppliers: a top 51 x 18 inches (130 x 46 cm), 40 inches (102 cm) high, fitted all round with cleats for tying the animal; a metal hot plate 24 x 12 inches in the top, warmed by two electric bulbs in a chamber beneath it and worked by switches at the end, to keep the animal warm; a removable head piece 11 x 9 inches; shelves below, wheels at one end and a handle at the other. (Ghai describes a table with a top in two halves and a drain pipe between them.)' },
+            { id: 'uprights', name: 'Upright rods', note: 'Two stainless steel rods standing on blocks that slide in a slot along the edge of the table, to carry clamps for tubing and other fittings where they are needed.' },
+            { id: 'holder', name: 'Ring of animal holder', note: 'The metal holder at the head end of the table that holds the head in position, as in the makers’ photographs: an upright rod at the corner of the table, a clamp on it with a knob screw holding a horizontal rod that runs in over the head, and at its end a stem down to the ring. The muzzle goes through the ring and the screw on the ring is turned down on the jaw; the jaws are tied with string. When the head is fixed in the holder the tongue is pulled out of the mouth; otherwise it slips back and blocks the larynx, and the animal may be unable to breathe (Jain).' },
+            { id: 'tray', name: 'Instrument tray', note: 'Carried on a steel upright at the table. It holds the instruments, cannulas, swabs and drugs.' },
+            { id: 'animal', name: 'The dog', note: 'Weighed, fully anaesthetised and placed supine on the operating table, the head fastened in the holder and the legs tied to the table with string (Jain): the forelimbs drawn back along the sides of the chest and the hind limbs stretched out behind, so that the neck, stretched out, is clear for the dissection. A thermometer in the rectum records its temperature (Jain). The neck and groin wounds are covered with cotton gauze soaked in Ringer solution. The chest rises and falls with each breath.' },
+            { id: 'tracheal-cannula', name: 'Tracheal cannula and Y-piece', note: 'Put into the trachea through a transverse cut in its second or third ring, through a midline incision in the neck, and tied in. Its open end is joined to a Y-shaped glass cannula: one limb goes to Marey\'s tambour to record respiration, the other by rubber tubing to the respiratory pump, which is kept clamped until it is needed. On either side of the trachea both carotid arteries and vagus nerves are exposed and looped with separate ligatures, for the reflex experiments (Jain).' },
+            { id: 'arterial-cannula', name: 'Arterial cannula', note: 'A three-way glass cannula with a central bulb, tied into the femoral artery in the groin, its nozzle towards the heart: the femoral artery is used to record the systemic arterial BP (Jain), which leaves both carotids free for the reflex experiments. One limb leads to the manometer, and the side arm, closed by a short rubber tube and clip, is for removing air bubbles or a clot (Ghai calls it the Francis-Francois cannula). Blood and citrate meet in the bulb.' },
+            { id: 'venous-cannula', name: 'Venous cannula', note: 'A simple glass tube with a nozzle, tied into the femoral vein (which lies medial to the artery), its tip directed towards the heart. Drugs and saline are injected through the short rubber tube on it, which is closed with a clip.' },
+        ],
+        facts: [
+            'The blood pressure is recorded directly: the artery is joined through the cannula and the citrate-filled tubing to the mercury manometer, and the float writes on the moving smoked paper.',
+            'Each 5 mm above the zero line on the paper is 10 mmHg, because the float rises by half the difference between the two limbs.',
+            'The heavy mercury damps the pulse: the mean pressure is recorded well, but the cardiac waves are smaller than the real pulse pressure.',
+            'The writing points of the manometer, the tambour and the two markers are lined up in one vertical line, so that what happens on each trace at the same moment lies one above the other.',
+            'Ghai joins the artery to the side tube of the outer limb and the bottle to its vertical tube, and makes the pressure by raising the bottle (to about 100 mmHg); Jain does it the other way round and uses the pump. The model follows Jain.',
+            'Instead of the kymograph, the pressure and respiration can be recorded with transducers on a polyrite or student physiograph.',
+        ],
+        viva: [
+            { q: 'Why is 3.8% sodium citrate used in the pressure system?', a: 'It is isotonic, and an anticoagulant: it keeps the blood that meets it in the cannula from clotting.' },
+            { q: 'What happens if the pressure in the manometer is much higher, or much lower, than the arterial pressure when the artery is opened to it?', a: 'If it is higher, citrate runs into the artery. If the arterial pressure is higher, blood rushes into the cannula and towards the tubing of the manometer. So the system is first raised a little above the expected systolic pressure.' },
+            { q: 'Why does a rise of 10 mmHg move the writing point only 5 mm?', a: 'The mercury rises 5 mm in one limb and falls 5 mm in the other. The 10 mm difference between the limbs is the pressure, but the float follows only one limb.' },
+            { q: 'Why is the pulse pressure under-recorded by a mercury manometer?', a: 'The inertia of the heavy mercury column damps the rapid swings of each beat, so the cardiac waves are small. The mean pressure is shown correctly.' },
+            { q: 'What keeps the writing point of the float against the paper?', a: 'A thread with a plumb hanging from the wire.' },
+            { q: 'What tidal volume is set on the respirator?', a: 'About 200 mL for a dog, 100 mL for a cat and 50 mL for a rabbit, at 12–14 strokes a minute.' },
+        ],
+        source: `${JAIN}, Ch 69, pp. 329–332 and Fig. 69.1; ${GHAI}, Expt 4-18, pp. 345–346`,
+        experiment: { view: 'bp-recording-3d', label: 'Recording BP & Respiration (3D)' },
     },
 ];
 
